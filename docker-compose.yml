@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    environment:
+      POSTGRES_DB: xp-arch-software
+      POSTGRES_USER: xp-arch-software
+      POSTGRES_PASSWORD: xp-arch-software
+    ports:
+      - "5432:5432"
+    networks:
+      - desf5-network
+
+  app:
+    build: .
+    container_name: desf5-api
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/xp-arch-software
+      DB_USERNAME: xp-arch-software
+      DB_PASSWORD: xp-arch-software
+    ports:
+      - "8080:8080"
+    networks:
+      - desf5-network
+
+networks:
+  desf5-network:
+    name: desf5-network
+    driver: bridge
