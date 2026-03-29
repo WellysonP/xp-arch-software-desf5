@@ -17,6 +17,7 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
@@ -36,6 +37,9 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import br.com.wellyson.shared.dtos.ErrorResponse;
+import br.com.wellyson.shared.dtos.PageRequest;
+import br.com.wellyson.shared.dtos.PageResult;
+import br.com.wellyson.shared.dtos.PagedResponseDTO;
 
 @Path("/")
 @Produces(MediaType.APPLICATION_JSON)
@@ -76,14 +80,16 @@ public class ClientResource {
 
     @GET
     @Path("/clients")
-    @Operation(summary = "Listar clientes com filtros opcionais")
-    @APIResponse(responseCode = "200", description = "Lista de clientes",
-            content = @Content(schema = @Schema(implementation = ClientResponse.class)))
+    @Operation(summary = "Listar clientes com filtros e paginação opcionais")
+    @APIResponse(responseCode = "200", description = "Lista paginada de clientes")
     public Response findClients(
             @QueryParam("name") String name,
-            @QueryParam("status") ClientStatus status) {
-        List<Client> clients = findClientsUseCase.execute(name, status);
-        return Response.ok(clients).build();
+            @QueryParam("status") ClientStatus status,
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("size") @DefaultValue("10") int size) {
+        PageResult<Client> result = findClientsUseCase.execute(name, status, new PageRequest(page, size));
+        List<ClientResponse> content = result.content().stream().map(clientDtoMapper::toDTO).toList();
+        return Response.ok(new PagedResponseDTO<>(content, page, size, result.total())).build();
     }
 
     @GET

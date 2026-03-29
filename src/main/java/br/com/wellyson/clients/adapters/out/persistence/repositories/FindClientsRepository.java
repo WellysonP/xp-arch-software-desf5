@@ -10,6 +10,8 @@ import br.com.wellyson.clients.application.ports.out.FindClientsRepositoryPort;
 import br.com.wellyson.clients.domain.enums.ClientStatus;
 import br.com.wellyson.clients.domain.models.Client;
 import br.com.wellyson.clients.mappers.ClientEntityMapper;
+import br.com.wellyson.shared.dtos.PageRequest;
+import br.com.wellyson.shared.dtos.PageResult;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -20,7 +22,7 @@ public class FindClientsRepository implements PanacheRepository<ClientEntity>, F
     @Inject ClientEntityMapper clientEntityMapper;
 
     @Override
-    public List<Client> findClients(String name, ClientStatus status) {
+    public PageResult<Client> findClients(String name, ClientStatus status, PageRequest pageRequest) {
         StringBuilder query = new StringBuilder("1=1");
         Map<String, Object> params = new HashMap<>();
 
@@ -34,9 +36,15 @@ public class FindClientsRepository implements PanacheRepository<ClientEntity>, F
             params.put("status", ClientStatusEntity.valueOf(status.name()));
         }
 
-        return list(query.toString(), params)
+        List<Client> content = find(query.toString(), params)
+                .page(pageRequest.page(), pageRequest.size())
+                .list()
                 .stream()
                 .map(clientEntityMapper::toClient)
                 .toList();
+
+        long total = count(query.toString(), params);
+
+        return new PageResult<>(content, total);
     }
 }
