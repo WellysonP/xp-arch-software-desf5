@@ -16,6 +16,10 @@ public class UpdateOrderRepository implements PanacheRepository<OrderEntity>, Up
     @Override
     public Order update(Order order) {
         OrderEntity entity = orderEntityMapper.toEntity(order);
+        if (entity.getItems() != null) {
+            OrderEntity finalEntity = entity;
+            entity.getItems().forEach(item -> item.setOrder(finalEntity));
+        }
         entity = getEntityManager().merge(entity);
         return orderEntityMapper.toOrder(entity);
     }
