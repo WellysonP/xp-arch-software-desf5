@@ -27,8 +27,8 @@ public class FindClientsRepository implements PanacheRepository<ClientEntity>, F
         Map<String, Object> params = new HashMap<>();
 
         if (name != null && !name.isBlank()) {
-            query.append(" AND name = :name");
-            params.put("name", name);
+            query.append(" AND lower(name) LIKE :name");
+            params.put("name", "%" + name.toLowerCase() + "%");
         }
 
         if (status != null) {
